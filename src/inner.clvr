@@ -353,7 +353,10 @@ fun riFind(prog: &Bytes, hay: &Bytes, start: U64, ws: &mut Bytes): (U64, U64, U6
     val s = if (run) { riRunStart(ws, prog, hay, start, q, minMatchStart) } else { riReverse(ws, prog, hay, start, q, minMatchStart) }
     if (s == GIVE_UP || s == QUADRATIC) { return (2u64, 0u64, 0u64) }
     if (s != NO_MATCH) {
-      val (e, stop) = dfaFwdRun(ws, prog, hay, s, true, false)
+      // (UTF-8 word boundaries need the decoding run: dfaFwdRun reads a multi-byte
+      // character's bytes as positions inside it, where no boundary holds)
+      val (e, stop) = if ((ph(prog, H_PROPS) & PR_UWDFA) != 0u64) { dfaFwdUW(ws, prog, hay, s, true, false) }
+        else { dfaFwdRun(ws, prog, hay, s, true, false) }
       if (e == GIVE_UP) { return (2u64, 0u64, 0u64) }
       if (e != NO_MATCH) { return (1u64, s, e) }
       minPreStart = stop

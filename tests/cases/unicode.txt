@@ -102,6 +102,18 @@
 \B	\xff\xff	32
 \B	é\x80	32
 \b{start-half}	\x80a	32
+# the reverse inner strategy's forward run (an inner literal, a variable prefix) decides
+# a Unicode \b before a multi-byte character from its scalar value
+\w:\w\b	a:b» a:bé x:y	96
+\w:b\b	a:b»	96
+\w+:\w+\b	a:b» cd:ef»	96
+[a-z]+:\w+\b	a:b»	96
+\w+:[a-z]\b	a:b»	96
+\b{start-half}(\w+):(\w+)\b{end-half}	a:b» c:dé e:f	96
+\b{start-half}(\w+)::(\w+)\b{end-half}	$eq::R» x::y	96
+\w+:\w+\b	a:b» a:bé	32
+\w+:\w+\b	a:b\xc2 a:b»	32
+\w+:\w+\B	a:bé a:b»	96
 # empty matches never split a scalar value in UTF-8 mode
 	é中😀	96
 	é中😀	32
