@@ -98,6 +98,8 @@ const PR_REQBYTE: U64 = 8192u64       // H_REQBYTE holds a byte every match cont
 const PR_UCRUN: U64 = 16384u64        // a Unicode class repeated greedily: matches are runs (runs.clvr)
 const PR_PCRE: U64 = 32768u64         // PCRE syntax with look-arounds, back-references, ...: the
                                       // program finds candidates, a backtracker decides (pcre.clvr)
+const PR_UCPWORD: U64 = 65536u64      // PCRE mode with Unicode word looks: a word character is PCRE2's
+                                      // with UCP (isUcpWordCp), not Rust's
 
 const NONE32: U64 = 0xFFFFFFFFu64
 
@@ -174,6 +176,7 @@ const SL_UPERL: U64 = 33u64           // Unicode \d \D \s \S \w \W: store index 
 const SL_UDOT: U64 = 45u64            // Unicode `.` without and with (?s): store index + 1, count (2 pairs)
 const SL_NPOOL: U64 = 49u64           // the NFA being built: sparse transitions so far (S_UPOOL)
 const SL_UFLAGS: U64 = 50u64          // UF_* facts of the tree (H_UCLASS present, Unicode looks)
+const UF_UWLOOK: U64 = 2u64           // SL_UFLAGS: a Unicode word look (\b, \B, ... in Unicode mode)
 const SL_PCRE: U64 = 51u64            // 1: PCRE syntax (AF_PCRE)
 const SL_LADEPTH: U64 = 52u64         // ... look-arounds open while parsing
 const SL_MAXREF: U64 = 53u64          // ... the highest group a back-reference names

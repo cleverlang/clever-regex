@@ -38,8 +38,8 @@ fun ssHas(ws: &Bytes, d: U64, nf: U64, len: U64, id: U64): Bool {
 }
 
 // Does look-around `k` hold at `at` in hay (regex-automata's LookMatcher::matches)?
-fun lookHolds(hay: &Bytes, at: U64, k: U64): Bool {
-  if (k >= LK_UWORD) { return uLookHolds(hay, at, k) }
+fun lookHolds(prog: &Bytes, hay: &Bytes, at: U64, k: U64): Bool {
+  if (k >= LK_UWORD) { return uLookHolds(hay, at, k, (ph(prog, H_PROPS) & PR_UCPWORD) != 0u64) }
   val before = at > 0u64 && at <= hay.len && isWordByte(rd8(hay, at -% 1u64))
   val after = at < hay.len && isWordByte(rd8(hay, at))
   if (k == LK_START) { at == 0u64 }
@@ -56,16 +56,17 @@ fun lookHolds(hay: &Bytes, at: U64, k: U64): Bool {
 }
 
 // The Unicode word boundaries (util/look.rs: is_word_unicode and friends, on decoded
-// UTF-8; where decoding fails, \B and the half boundaries do not hold).
-fun uLookHolds(hay: &Bytes, at: U64, k: U64): Bool {
+// UTF-8; where decoding fails, \B and the half boundaries do not hold). ucp: PCRE mode's
+// word characters (PR_UCPWORD).
+fun uLookHolds(hay: &Bytes, at: U64, k: U64, ucp: Bool): Bool {
   if (at > hay.len) { return false }
-  if (k == LK_UWORD) { return wordBeforeU(hay, at) != wordAfter(hay, at) }
-  if (k == LK_UWSTART) { return !wordBeforeU(hay, at) && wordAfter(hay, at) }
-  if (k == LK_UWEND) { return wordBeforeU(hay, at) && !wordAfter(hay, at) }
+  if (k == LK_UWORD) { return wordBeforeU(hay, at, ucp) != wordAfter(hay, at, ucp) }
+  if (k == LK_UWSTART) { return !wordBeforeU(hay, at, ucp) && wordAfter(hay, at, ucp) }
+  if (k == LK_UWEND) { return wordBeforeU(hay, at, ucp) && !wordAfter(hay, at, ucp) }
   val cpb = if (at > 0u64) { decodeLast(hay, at) } else { 0u64 }
   val (cpa, na) = if (at < hay.len) { decodeAt(hay, at, hay.len) } else { (0u64, 0u64) }
-  val before = at > 0u64 && cpb != CP_NONE && isWordCp(cpb)
-  val after = at < hay.len && cpa != CP_NONE && isWordCp(cpa)
+  val before = at > 0u64 && cpb != CP_NONE && isWordCpM(cpb, ucp)
+  val after = at < hay.len && cpa != CP_NONE && isWordCpM(cpa, ucp)
   if (k == LK_UNWORD) {
     if ((at > 0u64 && cpb == CP_NONE) || (at < hay.len && cpa == CP_NONE)) { return false }
     return before == after
@@ -120,7 +121,7 @@ fun pikeClosure(ws: &mut Bytes, prog: &Bytes, hay: &Bytes, at: U64, sid0: U64, d
           break
         }
         if (k == K_LOOK) {
-          if (!lookHolds(hay, at, rd8(prog, sa +% 1u64))) { break }
+          if (!lookHolds(prog, hay, at, rd8(prog, sa +% 1u64))) { break }
           sid = next
         } else if (k == K_UNION) {
           if (sp < nf *% 2u64 +% 6u64) {

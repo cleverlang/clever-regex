@@ -116,15 +116,35 @@ fun isWordCp(cp: U64): Bool {
   false
 }
 
+// PCRE mode's \w (flag 128 with Unicode, PR_UCPWORD): PCRE2 with UCP, [\p{L}\p{N}\p{Mn}\p{Pc}].
+// The ASCII word bytes are the same as Rust's.
+fun isUcpWordCp(cp: U64): Bool {
+  if (cp < 0x80u64) { return isWordByte(cp) }
+  if (cp < 0x10000u64) { return ((tUcpwordBmp(cp >> 6) >> (cp & 63u64)) & 1u64) != 0u64 }
+  if (cp > CP_MAX) { return false }
+  var lo = 0u64
+  var hi = U_NUCPWORD
+  while (lo < hi) decreases (hi - lo) {
+    val mid = lo + (hi - lo) / 2u64
+    if (tUcpwordHi(mid) < cp) { lo = mid + 1u64 }
+    else if (tUcpwordLo(mid) > cp) { hi = mid }
+    else { return true }
+  }
+  false
+}
+
+// A word character in the program's sense: Rust's \w, or PCRE2's with ucp
+inline fun isWordCpM(cp: U64, ucp: Bool): Bool = if (ucp) { isUcpWordCp(cp) } else { isWordCp(cp) }
+
 // is_word_char::fwd / rev: a word character starts at `at` / ends before `at` (decoded as
 // above; invalid UTF-8 is not a word character)
-fun wordAfter(hay: &Bytes, at: U64): Bool {
+fun wordAfter(hay: &Bytes, at: U64, ucp: Bool): Bool {
   val (cp, n) = decodeAt(hay, at, hay.len)
-  cp != CP_NONE && isWordCp(cp)
+  cp != CP_NONE && isWordCpM(cp, ucp)
 }
-fun wordBeforeU(hay: &Bytes, at: U64): Bool {
+fun wordBeforeU(hay: &Bytes, at: U64, ucp: Bool): Bool {
   val cp = decodeLast(hay, at)
-  cp != CP_NONE && isWordCp(cp)
+  cp != CP_NONE && isWordCpM(cp, ucp)
 }
 
 // ---------------------------------------------------------------- laws

@@ -131,7 +131,10 @@ patterns whose regular part matches nearly everywhere (`\b(\w+)\s+\1\b`) are 3�
 than the JIT (BENCHMARKS.md, "Round 4").
 
 Differences from PCRE2: classes, `\b`, `^ $` (flag 2 for multi-line), `.` and the
-escapes are Rust regex's; a case-insensitive back-reference folds ASCII letters only;
+escapes are Rust regex's, except that in Unicode mode `\w`, `\W` and the word boundaries
+use PCRE2's word characters with UCP (`[\p{L}\p{N}\p{Mn}\p{Pc}]`: `₀ ² ½` are word
+characters, a spacing mark such as `ः` and U+200D are not), as `rg -P` matches them
+(POSIX classes such as `[[:alpha:]]` stay ASCII); a case-insensitive back-reference folds ASCII letters only;
 look-behinds may have variable length up to 255 bytes (PCRE2 10.43's rule) and `\K` is
 refused inside look-arounds; no `\0`/octal escapes, recursion, conditionals, callouts or
 backtracking verbs; a quantifier on a look-around, which PCRE2 refuses, is accepted. `tests/pcre/check.c` compares every match and group with

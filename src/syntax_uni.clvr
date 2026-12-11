@@ -77,6 +77,10 @@ fun charNode(p: &mut Bytes, cp: U64): U64 {
   if (cp < 0x80u64) { litNode(p, cp) } else { codepointNode(p, cp) }
 }
 
+// Unicode \w's set: Rust's (PERL_WORD), or in PCRE mode PCRE2's with UCP ([\p{L}\p{N}\p{Mn}\p{Pc}],
+// what ripgrep -P matches), as its word boundaries use (PR_UCPWORD)
+inline fun wordSet(p: &Bytes): U64 = if (isPcre(p)) { U_SET_UCPWORD } else { U_SET_WORD }
+
 // A class cached in a pair of slots (store index + 1, count); `kind`: 0..5 \d \D \s \S \w \W,
 // 6 `.`, 7 `(?s).`.
 fun cachedUClass(p: &mut Bytes, kind: U64): U64 {
@@ -85,7 +89,7 @@ fun cachedUClass(p: &mut Bytes, kind: U64): U64 {
   if (have != 0u64) { return ucClassNode(p, have -% 1u64, slot(p, sl +% 1u64), 0u64) }
   val start = urTop(p)
   if (kind < 6u64) {
-    val set = if (kind < 2u64) { U_SET_DIGIT } else if (kind < 4u64) { U_SET_SPACE } else { U_SET_WORD }
+    val set = if (kind < 2u64) { U_SET_DIGIT } else if (kind < 4u64) { U_SET_SPACE } else { wordSet(p) }
     if (!urDecodeSet(p, set)) { return rxErr(E_TOO_BIG) }
     if ((kind & 1u64) != 0u64 && !urNegate(p, start)) { return rxErr(E_TOO_BIG) }
   } else {
@@ -208,7 +212,7 @@ fun uClassAdd(p: &mut Bytes, c: U64, lo: U64, hi: U64): Bool {
 fun uClassPerl(p: &mut Bytes, c: U64, perl: U64): Bool {
   wr32(p, cAt(c) +% 72u64, rd32(p, cAt(c) +% 72u64) +% 1u64)
   val start = urTop(p)
-  val set = if (perl < 2u64) { U_SET_DIGIT } else if (perl < 4u64) { U_SET_SPACE } else { U_SET_WORD }
+  val set = if (perl < 2u64) { U_SET_DIGIT } else if (perl < 4u64) { U_SET_SPACE } else { wordSet(p) }
   if (!urDecodeSet(p, set)) { return false }
   if ((perl & 1u64) != 0u64) { return urNegate(p, start) }
   true

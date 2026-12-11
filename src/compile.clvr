@@ -90,6 +90,8 @@ fun compileProgram(p: &mut Bytes, pat: &Bytes, flags0: U64): U64 {
   if ((flags0 & AF_UTF8) != 0u64 && nfaHasEmpty(p, foff, nf, fa)) { props = props | PR_UTF8EMPTY }
   if (((flooks | rlooks) & LOOK_UWORD_BITS) != 0u64) { props = props | PR_UWORD }
   if (uw) { props = props | PR_UWDFA }
+  // PCRE mode: Unicode word looks (anywhere, look-arounds' bodies included) use PCRE2's \w
+  if ((flags0 & AF_PCRE) != 0u64 && (slot(p, SL_UFLAGS) & UF_UWLOOK) != 0u64) { props = props | PR_UCPWORD }
   wr32(p, H_RUNREST, NONE32)
   if (ucRunNode(p, root)) {
     // a Unicode class repeated: its membership after the program's sections

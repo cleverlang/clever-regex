@@ -19,6 +19,7 @@ Tables written (all sorted, so lookups binary search):
   U_VAL_*      (property id, normalized value) -> result
   U_CF_*       simple case folding: key -> the other members of its equivalence class
   U_WORD_*     the \\w ranges (PERL_WORD) as plain arrays, for word boundaries at search time
+  U_UCPWORD_*  the same for PCRE mode's \\w (PCRE2 with UCP: L, N, Mn, Pc)
 
 A result (U16) is kind << 12 | id: 1 set id, 2 ages 0..id (union, chronological),
 3 Any, 4 ASCII, 5 the complement of set id (Assigned). 0: not found (an error).
@@ -221,6 +222,22 @@ for n in sorted(wb):
 for n in sorted(sb):
     set_id("sb:" + n, sb[n])
 
+
+def union(*sets_):
+    out = []
+    for (a, b) in sorted(r for rs in sets_ for r in rs):
+        if out and a <= out[-1][1] + 1:
+            out[-1] = (out[-1][0], max(out[-1][1], b))
+        else:
+            out.append((a, b))
+    return out
+
+
+# PCRE mode's \w (flag 128 with Unicode): PCRE2 with PCRE2_UCP, as ripgrep -P uses it, has
+# \w = [\p{L}\p{N}\p{Mn}\p{Pc}] (pcre2_internal.h, ucp_gentype checks of PCRE2 10.43 on)
+UCP_WORD = union(gencat["Letter"], gencat["Number"], gencat["Nonspacing_Mark"], gencat["Connector_Punctuation"])
+S_UCPWORD = set_id("pcre:word", UCP_WORD)
+
 K_SET, K_AGE, K_ANY, K_ASCII, K_NEG = 1, 2, 3, 4, 5
 
 
@@ -392,6 +409,7 @@ out = [f"""package regex
 
 const U_NSETS: U64 = {len(sets)}u64
 const U_SET_WORD: U64 = {S_WORD}u64
+const U_SET_UCPWORD: U64 = {S_UCPWORD}u64
 const U_SET_DIGIT: U64 = {S_DIGIT}u64
 const U_SET_SPACE: U64 = {S_SPACE}u64
 const U_SET_AGE0: U64 = {AGE_IDS[0]}u64
@@ -405,6 +423,7 @@ const U_NVAL: U64 = {len(val_key)}u64
 const U_NCF: U64 = {len(cf_key)}u64
 const U_NCFV: U64 = {len(cf_val)}u64
 const U_NWORD: U64 = {len(PERL_WORD)}u64
+const U_NUCPWORD: U64 = {len(UCP_WORD)}u64
 const U_NNAMES: U64 = {len(names)}u64
 const UR_SET: U64 = {K_SET}u64
 const UR_AGE: U64 = {K_AGE}u64
@@ -436,6 +455,13 @@ for (a, b) in PERL_WORD:
 out.append(hexarr("U_WORD_BMP", "U64", bmp, 6))
 out.append(hexarr("U_WORD_LO", "U32", [a for a, _ in PERL_WORD]))
 out.append(hexarr("U_WORD_HI", "U32", [b for _, b in PERL_WORD]))
+bmp = [0] * 1024
+for (a, b) in UCP_WORD:
+    for c in range(a, min(b, 0xFFFF) + 1):
+        bmp[c >> 6] |= 1 << (c & 63)
+out.append(hexarr("U_UCPWORD_BMP", "U64", bmp, 6))
+out.append(hexarr("U_UCPWORD_LO", "U32", [a for a, _ in UCP_WORD]))
+out.append(hexarr("U_UCPWORD_HI", "U32", [b for _, b in UCP_WORD]))
 open(os.path.join(ROOT, "src", "unicode_tables.clvr"), "w").write("".join(out))
 
 # a listing for the table checks (tests/oracle reads it): every query the tables resolve

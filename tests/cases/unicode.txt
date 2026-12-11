@@ -182,3 +182,6 @@ Holmes|Холмс|福尔摩斯|ホームズ|Χολμς	ホームズ 福尔摩斯
 (?i)шерлок\d	ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК ШЕРЛОК шерлок2	32
 \p{Emoji_Presentation}\p{Emoji_Presentation}	😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀😀	96
 \p{Emoji_Presentation}\p{Emoji_Presentation}	😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀a😀😀	32
+# without the PCRE flag, \w and \b are Rust's (PERL_WORD) whatever PCRE2's UCP says
+x\w+x	x₀x x²x x½x xःx x\xe2\x80\x8dx xⅧx xⒶx	96
+\b\w+\b	c₀ s₁ == s₂ aःb Ⓐq	32

@@ -144,10 +144,23 @@ static int pcre_only(const char *p, size_t n) {
   return 0;
 }
 
-static int skipped, accepted, sized, limited;
+// Does the pattern use \w \W \b \B? In Unicode mode the flag gives them PCRE2's meaning
+// (UCP's word characters) even in a pattern without PCRE constructs, so a hand-written case
+// using them is compared too.
+static int uses_word(const char *p, size_t n) {
+  for (size_t i = 0; i + 1 < n; i++) {
+    if (p[i] != '\\') continue;
+    char c = p[i + 1];
+    if (c == 'w' || c == 'W' || c == 'b' || c == 'B') return 1;
+    i++;
+  }
+  return 0;
+}
+
+static int skipped, accepted, sized, limited, handwritten;
 static void check(const char *pat, size_t plen, const uint8_t *hay, size_t hlen, uint32_t flags) {
   static res_t a, b;
-  if (!pcre_only(pat, plen)) { skipped++; return; }
+  if (!pcre_only(pat, plen) && !(handwritten && (flags & 32) && uses_word(pat, plen))) { skipped++; return; }
   cases++;
   int ca = run_clever(pat, plen, hay, hlen, flags, &a);
   int cb = run_pcre(pat, plen, hay, hlen, flags, &b);
@@ -317,6 +330,7 @@ int main(int argc, char **argv) {
         if (t2) { *t2 = 0; flags = (uint32_t)atoi(t2 + 1); }
         static uint8_t hay[65536];
         size_t hl = unescape(hs, hay);
+        handwritten = 1;
         check(line, strlen(line), hay, hl, flags);
       }
       fclose(in);

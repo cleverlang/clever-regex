@@ -543,7 +543,10 @@ fun parsePrimitive(p: &mut Bytes, pat: &Bytes): U64 {
     if (k == ESC_PERL) { return perlNode(p, v) }
     if (k == ESC_UCLASS) { return ucNode(p, v, 0u64) }
     if (k == ESC_PCRE) { return pcreEscNode(p, v) }
-    return newLook(p, uniLook(p, v))
+    val lk = uniLook(p, v)
+    // (a Unicode word look: in PCRE mode the program decides it with PCRE2's \w, PR_UCPWORD)
+    if (lk >= LK_UWORD && lk <= LK_UWEND_HALF) { setSlot(p, SL_UFLAGS, slot(p, SL_UFLAGS) | UF_UWLOOK) }
+    return newLook(p, lk)
   }
   if (c == CH_DOT) { setPos(p, ps +% 1u64); return dotNode(p) }
   if (c == CH_CARET) {

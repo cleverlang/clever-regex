@@ -66,3 +66,17 @@ a+\Kb	aaab ab b
 a((?!b\1)){2}	ab ab	0
 a((?!a\1)){2}	aaa	0
 a((?!a(?<= ??)\1| \B)){2,}\K	aaaababbba\nc\n b  abacb	34
+# Unicode \w, \W, \b, \B are PCRE2's with UCP: [\p{L}\p{N}\p{Mn}\p{Pc}] (No such as ₀ ² ½
+# is a word character, Mc such as ः, Cf such as ZWJ, Nl-free So such as Ⓐ are not): in the
+# classes, in the word boundaries, in look-arounds, and in a pattern with no PCRE construct
+^x\w+x$	x₀x x²x x½x xःx x\xe2\x80\x8dx xⅧx x〇x xá x‿x xªx xⒶx	96
+x\w+x	x₀x x²x x½x xःx x\xe2\x80\x8dx xⅧx x〇x xa\xcc\x81x x‿x xªx xⒶx	32
+x\W+x	x₀x x²x x½x xःx x\xe2\x80\x8dx xⅧx x〇x xa\xcc\x81x x‿x xªx xⒶx	32
+[\w-]+	c₀-d² eःf gⒶh	32
+[^\w ]+	c₀-d² eःf gⒶh	32
+\b\w+\b	c₀ s₁ == s₂ ½x aःb Ⓐq	32
+\B.	c₀ aःb Ⓐq	32
+(?<!\w)(?:\s++})(?!\w)	claim := c₀ } x }	32
+(\w+)(?= ==)	s₁ == s₂ ab == c	32
+(?<=\w)\b.	c₀ aःb ½Ⓐ	32
+\w+	₀²½ aःb Ⓐ	96

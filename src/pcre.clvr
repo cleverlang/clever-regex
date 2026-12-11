@@ -23,8 +23,10 @@ package regex
 // starts: the candidates are far fewer), and so is a fixed-length positive look-behind first
 // in it, whose length L the backtracking attempt then starts after the candidate (H_PCLEAD).
 //
-// Differences from PCRE2 (README.md): the syntax and classes are Rust regex's (\w, \d, \s,
-// \b Unicode in Unicode mode, as PCRE2 with UCP); a case-insensitive back-reference folds
+// Differences from PCRE2 (README.md): the syntax and classes are Rust regex's (\d, \s
+// Unicode in Unicode mode, as PCRE2 with UCP), except \w, \W and the word boundaries, which in
+// Unicode mode are PCRE2's with UCP: word characters [\p{L}\p{N}\p{Mn}\p{Pc}] (wordSet, and
+// PR_UCPWORD for the looks: isUcpWordCp), not Rust's PERL_WORD; a case-insensitive back-reference folds
 // ASCII letters only; look-behinds may be variable-length up to 255 bytes (PCRE2 10.43's
 // rule); \K is refused inside look-arounds (PCRE2's default); \0 and octal escapes are not
 // accepted; an iteration of an unbounded repetition that matches the empty string ends the
@@ -557,7 +559,7 @@ fun pcreAttempt(ws: &mut Bytes, prog: &Bytes, hay: &Bytes, start: U64): (U64, U6
         sid = next
       } else if (k == K_EMPTY) { sid = next }
       else if (k == K_LOOK) {
-        if (lookHolds(hay, at, rd8(prog, sa +% 1u64))) { sid = next } else { running = false }
+        if (lookHolds(prog, hay, at, rd8(prog, sa +% 1u64))) { sid = next } else { running = false }
       } else if (k == K_CAP || k == K_KEEP || k == K_MARK) {
         // variables set (a group's start: its pending start; its end: both its slots, the
         // start from the pending one), their old values restored on backtracking
