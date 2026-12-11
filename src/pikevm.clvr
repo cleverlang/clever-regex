@@ -38,8 +38,8 @@ fun ssHas(ws: &Bytes, d: U64, nf: U64, len: U64, id: U64): Bool {
 }
 
 // Does look-around `k` hold at `at` in hay (regex-automata's LookMatcher::matches)?
-fun lookHolds(prog: &Bytes, hay: &Bytes, at: U64, k: U64): Bool {
-  if (k >= LK_UWORD) { return uLookHolds(hay, at, k, (ph(prog, H_PROPS) & PR_UCPWORD) != 0u64) }
+fun lookHolds(hay: &Bytes, at: U64, k: U64): Bool {
+  if (k >= LK_UWORD) { return uLookHolds(hay, at, k, false) }
   val before = at > 0u64 && at <= hay.len && isWordByte(rd8(hay, at -% 1u64))
   val after = at < hay.len && isWordByte(rd8(hay, at))
   if (k == LK_START) { at == 0u64 }
@@ -53,6 +53,14 @@ fun lookHolds(prog: &Bytes, hay: &Bytes, at: U64, k: U64): Bool {
   else if (k == LK_WSTART_HALF) { !before }
   else if (k == LK_WEND_HALF) { !after }
   else { false }
+}
+
+// lookHolds for program `prog`: in PCRE mode with Unicode word looks (PR_UCPWORD), the word
+// characters are PCRE2's with UCP. (The word-run strategies, runs.clvr, are not used for
+// such programs and call lookHolds itself.)
+fun lookHoldsP(prog: &Bytes, hay: &Bytes, at: U64, k: U64): Bool {
+  if (k >= LK_UWORD) { return uLookHolds(hay, at, k, (ph(prog, H_PROPS) & PR_UCPWORD) != 0u64) }
+  lookHolds(hay, at, k)
 }
 
 // The Unicode word boundaries (util/look.rs: is_word_unicode and friends, on decoded
@@ -121,7 +129,7 @@ fun pikeClosure(ws: &mut Bytes, prog: &Bytes, hay: &Bytes, at: U64, sid0: U64, d
           break
         }
         if (k == K_LOOK) {
-          if (!lookHolds(prog, hay, at, rd8(prog, sa +% 1u64))) { break }
+          if (!lookHoldsP(prog, hay, at, rd8(prog, sa +% 1u64))) { break }
           sid = next
         } else if (k == K_UNION) {
           if (sp < nf *% 2u64 +% 6u64) {

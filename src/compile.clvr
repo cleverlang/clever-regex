@@ -104,7 +104,8 @@ fun compileProgram(p: &mut Bytes, pat: &Bytes, flags0: U64): U64 {
   } else if (classRunNode(p, root)) {
     props = props | PR_CLASSRUN
     runHeader(p, root)
-  } else {
+  } else if ((props & PR_UCPWORD) == 0u64) {
+    // (word runs decide Unicode word looks with Rust's \w: not for PR_UCPWORD programs)
     val (wr, looks, first, rest) = wordRunNode(p, root)
     if (wr) {
       props = props | PR_WORDRUN

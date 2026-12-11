@@ -165,10 +165,18 @@ fun buildOnePass(p: &mut Bytes, off: U64, foff: U64, nf: U64, boff: U64, ncls: U
   nstates
 }
 
-// Do the look-arounds of set `looks` (LK_* bits) all hold at `at`?
-fun looksHold(prog: &Bytes, hay: &Bytes, at: U64, looks: U64): Bool {
+// ... with the program's word characters (lookHoldsP)
+fun looksHoldP(prog: &Bytes, hay: &Bytes, at: U64, looks: U64): Bool {
   for (k in 0u64 until 16u64) {
-    if (((looks >> k) & 1u64) != 0u64 && !lookHolds(prog, hay, at, k)) { return false }
+    if (((looks >> k) & 1u64) != 0u64 && !lookHoldsP(prog, hay, at, k)) { return false }
+  }
+  true
+}
+
+// Do the look-arounds of set `looks` (LK_* bits) all hold at `at`?
+fun looksHold(hay: &Bytes, at: U64, looks: U64): Bool {
+  for (k in 0u64 until 16u64) {
+    if (((looks >> k) & 1u64) != 0u64 && !lookHolds(hay, at, k)) { return false }
   }
   true
 }
@@ -205,7 +213,7 @@ fun onePass(ws: &mut Bytes, prog: &Bytes, hay: &Bytes, start: U64, end: U64, ns:
       if ((t & OP_WINS) != 0u64) { return true }
     }
     val lk = (t >> OP_LOOK_SHIFT) & 0x3FFu64
-    if (sid == 0u64 || (lk != 0u64 && !looksHold(prog, hay, at, lk))) { return found }
+    if (sid == 0u64 || (lk != 0u64 && !looksHoldP(prog, hay, at, lk))) { return found }
     // the slots the transition sets
     var sl = t & 0xFFFFFFFFu64
     while (sl != 0u64) decreases (sl) {
@@ -223,7 +231,7 @@ fun onePass(ws: &mut Bytes, prog: &Bytes, hay: &Bytes, start: U64, end: U64, ns:
 // explicit slots so far and those of reaching the match are its captures.
 fun opMatch(ws: &mut Bytes, prog: &Bytes, hay: &Bytes, at: U64, me: U64, ns: U64, res: U64, cur: U64): Bool {
   val lk = (me >> OP_LOOK_SHIFT) & 0x3FFu64
-  if (lk != 0u64 && !looksHold(prog, hay, at, lk)) { return false }
+  if (lk != 0u64 && !looksHoldP(prog, hay, at, lk)) { return false }
   if (ns > 1u64) { wr64(ws, res +% 8u64, at) }
   val top = if (ns > 34u64) { 34u64 } else { ns }
   for (i in 2u64 until top) { wr64(ws, res +% i *% 8u64, rd64(ws, cur +% i *% 8u64)) }

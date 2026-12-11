@@ -163,7 +163,7 @@ fun wordRunFind(ws: &Bytes, prog: &Bytes, hay: &Bytes, start: U64): (Bool, U64, 
     fuel = fuel - 1u64
     s = runStart(ws, prog, hay, s)
     if (s == NO_MATCH || s >= hay.len) { return (false, 0u64, 0u64) }
-    if (looks == 0u64 || looksHold(prog, hay, s, looks)) { return (true, s, restEnd(ws, hay, s + 1u64)) }
+    if (looks == 0u64 || looksHold(hay, s, looks)) { return (true, s, restEnd(ws, hay, s + 1u64)) }
     s = s + 1u64
   }
   (false, 0u64, 0u64)
@@ -191,7 +191,7 @@ fun wordRunCount(ws: &Bytes, prog: &Bytes, hay: &Bytes, start: U64): U64 {
     fuel = fuel - 1u64
     s = runStart(ws, prog, hay, s)
     if (s == NO_MATCH || s >= hay.len) { return c }
-    if (looks == 0u64 || looksHold(prog, hay, s, looks)) {
+    if (looks == 0u64 || looksHold(hay, s, looks)) {
       c = c +% 1u64
       s = restEnd(ws, hay, s + 1u64)
     } else { s = s + 1u64 }
@@ -488,8 +488,8 @@ fun brunHeader(p: &mut Bytes, looks: U64, rep: U64, endLook: U64) {
 }
 
 // Is the maximal run [s, r) a match?
-fun brunOk(prog: &Bytes, hay: &Bytes, s: U64, r: U64, looks: U64, endLook: U64, mn: U64, mx: U64): Bool =
-  r >= s && r - s >= mn && (mx == NONE32 || r - s <= mx) && looksHold(prog, hay, s, looks) && lookHolds(prog, hay, r, endLook)
+fun brunOk(hay: &Bytes, s: U64, r: U64, looks: U64, endLook: U64, mn: U64, mx: U64): Bool =
+  r >= s && r - s >= mn && (mx == NONE32 || r - s <= mx) && looksHold(hay, s, looks) && lookHolds(hay, r, endLook)
 
 // The leftmost-first match of a bounded word-run program at or after `start`: (found, s, e).
 fun brunFind(ws: &Bytes, prog: &Bytes, hay: &Bytes, start: U64): (Bool, U64, U64) {
@@ -511,7 +511,7 @@ fun brunFind(ws: &Bytes, prog: &Bytes, hay: &Bytes, start: U64): (Bool, U64, U64
     if (s == NO_MATCH || s >= hay.len) { return (false, 0u64, 0u64) }
     val r = runEnd(ws, hay, s)
     if (r <= s) { return (false, 0u64, 0u64) }
-    if (brunOk(prog, hay, s, r, looks, endLook, mn, mx)) { return (true, s, r) }
+    if (brunOk(hay, s, r, looks, endLook, mn, mx)) { return (true, s, r) }
     s = r
   }
   (false, 0u64, 0u64)
@@ -551,7 +551,7 @@ fun brunScan(ws: &Bytes, prog: &Bytes, hay: &Bytes, start: U64, off: U64, looks:
       while (cand != 0u64) decreases (cand) {
         val s = i +% ctz(cand).toU64()
         val r = runEnd(ws, hay, s)
-        if (brunOk(prog, hay, s, r, looks, endLook, mn, mx)) { return (true, s, r) }
+        if (brunOk(hay, s, r, looks, endLook, mn, mx)) { return (true, s, r) }
         cand = cand & (cand - 1u64)
       }
     }
@@ -561,7 +561,7 @@ fun brunScan(ws: &Bytes, prog: &Bytes, hay: &Bytes, start: U64, off: U64, looks:
   while (i < hay.len) decreases (hay.len - i) {
     if (rd8(ws, W_RUNSET +% hay[i].toU64()) != 0u64 && wordBefore(hay, i) == 0u64) {
       val r = runEnd(ws, hay, i)
-      if (brunOk(prog, hay, i, r, looks, endLook, mn, mx)) { return (true, i, r) }
+      if (brunOk(hay, i, r, looks, endLook, mn, mx)) { return (true, i, r) }
       i = if (r > i) { r } else { i + 1u64 }
     } else { i = i + 1u64 }
   }

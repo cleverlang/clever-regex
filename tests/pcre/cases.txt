@@ -80,3 +80,5 @@ x\W+x	x₀x x²x x½x xःx x\xe2\x80\x8dx xⅧx x〇x xa\xcc\x81x x‿x xªx x�
 (\w+)(?= ==)	s₁ == s₂ ab == c	32
 (?<=\w)\b.	c₀ aःb ½Ⓐ	32
 \w+	₀²½ aःb Ⓐ	96
+\b[A-Z]{2,8}\b	AB₀ CD AB² EF‿ GH	32
+\b[A-Za-z_][A-Za-z0-9_]*\b	ab₀ cd aःb ef	32

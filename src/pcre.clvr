@@ -559,7 +559,7 @@ fun pcreAttempt(ws: &mut Bytes, prog: &Bytes, hay: &Bytes, start: U64): (U64, U6
         sid = next
       } else if (k == K_EMPTY) { sid = next }
       else if (k == K_LOOK) {
-        if (lookHolds(prog, hay, at, rd8(prog, sa +% 1u64))) { sid = next } else { running = false }
+        if (lookHoldsP(prog, hay, at, rd8(prog, sa +% 1u64))) { sid = next } else { running = false }
       } else if (k == K_CAP || k == K_KEEP || k == K_MARK) {
         // variables set (a group's start: its pending start; its end: both its slots, the
         // start from the pending one), their old values restored on backtracking
