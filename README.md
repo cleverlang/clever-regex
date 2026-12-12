@@ -1,6 +1,26 @@
 # clever-regex
 
-A regular expression engine written in [Clever](../cleverlang), with no `unsafe`, with the
+## Build from source
+
+With [CleverLang 0.2.3](https://github.com/cleverlang/cleverlang/releases/tag/v0.2.3) on your PATH, run the following from this directory.
+
+```sh
+mkdir -p out
+clever c src/api.clvr --require-noabort -o out/clever_regex.c
+clever header src/api.clvr -o out/clever_regex.h
+```
+
+## Benchmark scope
+
+[Benchmarks](BENCHMARKS.md) measure library calls in a running process. Round 4 covers byte, Unicode and PCRE workloads. The [raw runs](bench/results/) precede the latest Unicode word-boundary fixes. They exclude command startup and filesystem traversal. These are historical measurements, and the release packaging step did not repeat them.
+
+## License
+
+[Apache 2.0 with LLVM exceptions](LICENSE). See [NOTICE](NOTICE) for third-party attribution.
+
+## Overview
+
+A regular expression engine written in [Clever](https://github.com/cleverlang/cleverlang), with no `unsafe`, with the
 syntax and the match semantics of Rust's `regex` crate: `regex::Regex` (Unicode on, UTF-8
 matches, Unicode 16.0.0 tables generated from regex-syntax 0.8.12), and `regex::bytes` with
 Unicode on or off, every `(?u)`/`(?-u)` scope mix included. It compiles to C with a plain C

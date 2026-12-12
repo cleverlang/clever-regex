@@ -1,0 +1,6 @@
+[registry]
+name = "regex"
+version = "0.1.0"
+license = "Apache-2.0 WITH LLVM-exception"
+description = "Compile and search regular expressions with Unicode tables in CleverLang."
+keywords = ["regex", "search", "unicode"]

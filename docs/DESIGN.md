@@ -1,6 +1,6 @@
 # Design
 
-clever-regex is a regular expression engine in [Clever](../../cleverlang) with the syntax
+clever-regex is a regular expression engine in [Clever](https://github.com/cleverlang/cleverlang) with the syntax
 and match semantics of Rust's `regex` crate: `regex::Regex` (Unicode, UTF-8 mode: flags
 96), `regex::bytes::Regex` with Unicode mode on (32) or off (0), and every mix of scopes
 (`(?-u:..)`, `(?u:..)`). It never
