@@ -1,3 +1,6 @@
+> **Moved:** This repository has moved to [`cleverlang/clever-libs/formats/regex`](https://github.com/cleverlang/clever-libs/tree/main/formats/regex) with full git history preserved.
+> Development, issues, and multi-platform FFI packages now live there.
+
 # clever-regex
 
 ## Build from source
